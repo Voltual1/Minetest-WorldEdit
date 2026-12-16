@@ -363,6 +363,16 @@ function worldedit.clear_objects(pos1, pos2)
 	return count
 end
 
+local function resolve_content_id(candidates, fallback_id)
+	for _, name in ipairs(candidates) do
+		local resolved = minetest.registered_aliases[name] or name
+		if minetest.registered_nodes[resolved] then
+			return minetest.get_content_id(resolved)
+		end
+	end
+	return fallback_id
+end
+
 --- Girls' Last Tour ruin & erosion effect.
 -- Replaces clean concrete with cracked blocks, carves air gaps, and covers upward faces with snow.
 -- @param pos1
@@ -376,10 +386,18 @@ function worldedit.ruin_area(pos1, pos2, intensity, with_snow)
 	local data = manip:get_data()
 
 	local c_air = minetest.get_content_id("air")
-	local c_cobble = minetest.get_content_id(minetest.registered_aliases["mapgen_cobble"] or "mcl_core:cobble")
-	local c_cracked = minetest.get_content_id("mcl_core:stonebrickcracked")
-	local c_deepslate_cracked = minetest.get_content_id("mcl_deepslate:deepslate_bricks_cracked")
-	local c_snow = minetest.get_content_id(minetest.registered_aliases["mapgen_snow"] or "mcl_core:snow")
+	local c_cobble = resolve_content_id({
+		"mcl_core:cobble", "mapgen_cobble", "default:cobble", "mapgen_dirt", "mapgen_stone"
+	}, c_air)
+	local c_cracked = resolve_content_id({
+		"mcl_core:stonebrickcracked", "default:stonebrick", "mapgen_cobble", "mapgen_stone"
+	}, c_cobble)
+	local c_deepslate_cracked = resolve_content_id({
+		"mcl_deepslate:deepslate_bricks_cracked", "default:stonebrick", "mapgen_cobble", "mapgen_stone"
+	}, c_cracked)
+	local c_snow = resolve_content_id({
+		"mcl_core:snow", "default:snow", "mapgen_snow"
+	}, nil)
 
 	local count = 0
 	local ystride = area.ystride
@@ -410,7 +428,7 @@ function worldedit.ruin_area(pos1, pos2, intensity, with_snow)
 			end
 
 			-- 检查上方覆雪逻辑
-			if with_snow and data[vi] ~= c_air and y < pos2.y then
+			if with_snow and c_snow and data[vi] ~= c_air and y < pos2.y then
 				local vi_above = vi + ystride
 				if data[vi_above] == c_air and rand() < 0.85 then
 					data[vi_above] = c_snow
