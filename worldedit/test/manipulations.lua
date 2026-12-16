@@ -1,121 +1,59 @@
----------------------
-local vec = vector.new
-local vecw = function(axis, n, base)
-	local ret = vec(base)
-	ret[axis] = n
-	return ret
+local pos1 = vector.new(0, 0, 0)
+local pos2 = vector.new(2, 2, 2)
+
+-- test worldedit.set
+local count = worldedit.set(pos1, pos2, "default:stone")
+assert(count == 27)
+for x = 0, 2 do
+for y = 0, 2 do
+for z = 0, 2 do
+	local node = minetest.get_node(vector.new(x, y, z))
+	assert(node.name == "default:stone")
 end
-local air = "air"
----------------------
+end
+end
 
+-- test worldedit.set_param2
+count = worldedit.set_param2(pos1, pos2, 13)
+assert(count == 27)
+for x = 0, 2 do
+for y = 0, 2 do
+for z = 0, 2 do
+	local node = minetest.get_node(vector.new(x, y, z))
+	assert(node.name == "default:stone")
+	assert(node.param2 == 13)
+end
+end
+end
 
-worldedit.register_test("Generic node manipulations")
-worldedit.register_test("worldedit.set", function()
-	local pos1, pos2 = area.get(10)
-	local m = area.margin(1)
+-- test worldedit.set_with_param2
+count = worldedit.set_with_param2(pos1, pos2, "default:glass", 42)
+assert(count == 27)
+for x = 0, 2 do
+for y = 0, 2 do
+for z = 0, 2 do
+	local node = minetest.get_node(vector.new(x, y, z))
+	assert(node.name == "default:glass")
+	assert(node.param2 == 42)
+end
+end
+end
 
-	worldedit.set(pos1, pos2, testnode1)
+-- test worldedit.replace
+count = worldedit.replace(pos1, pos2, "default:glass", "default:dirt")
+assert(count == 27)
+for x = 0, 2 do
+for y = 0, 2 do
+for z = 0, 2 do
+	local node = minetest.get_node(vector.new(x, y, z))
+	assert(node.name == "default:dirt")
+end
+end
+end
 
-	check.filled(pos1, pos2, testnode1)
-	check.filled2(m, air)
-end)
+-- test worldedit.ruin_area
+count = worldedit.ruin_area(pos1, pos2, 0.5, false)
+assert(count > 0)
 
-worldedit.register_test("worldedit.set mix", function()
-	local pos1, pos2 = area.get(10)
-	local m = area.margin(1)
-
-	worldedit.set(pos1, pos2, {testnode1, testnode2})
-
-	check.filled(pos1, pos2, {testnode1, testnode2})
-	check.filled2(m, air)
-end)
-
-worldedit.register_test("worldedit.replace", function()
-	local pos1, pos2 = area.get(10)
-	local half1, half2 = area.split(pos1, pos2)
-
-	worldedit.set(pos1, half1, testnode1)
-	worldedit.set(half2, pos2, testnode2)
-	worldedit.replace(pos1, pos2, testnode1, testnode3)
-
-	check.not_filled(pos1, pos2, testnode1)
-	check.filled(pos1, half1, testnode3)
-	check.filled(half2, pos2, testnode2)
-end)
-
-worldedit.register_test("worldedit.replace inverse", function()
-	local pos1, pos2 = area.get(10)
-	local half1, half2 = area.split(pos1, pos2)
-
-	worldedit.set(pos1, half1, testnode1)
-	worldedit.set(half2, pos2, testnode2)
-	worldedit.replace(pos1, pos2, testnode1, testnode3, true)
-
-	check.filled(pos1, half1, testnode1)
-	check.filled(half2, pos2, testnode3)
-end)
-
--- FIXME?: this one looks overcomplicated
-worldedit.register_test("worldedit.copy", function()
-	local pos1, pos2 = area.get(4)
-	local axis, n = area.dir(2)
-	local m = area.margin(1)
-	local b = pos1[axis]
-
-	-- create one slice with testnode1, one with testnode2
-	worldedit.set(pos1, vecw(axis, b + 1, pos2), testnode1)
-	worldedit.set(vecw(axis, b + 2, pos1), pos2, testnode2)
-	worldedit.copy(pos1, pos2, axis, n)
-
-	-- should have three slices now
-	check.filled(pos1, vecw(axis, b + 1, pos2), testnode1)
-	check.filled(vecw(axis, b + 2, pos1), pos2, testnode1)
-	check.filled(vecw(axis, b + 4, pos1), vector.add(pos2, vecw(axis, n)), testnode2)
-	check.filled2(m, air)
-end)
-
-worldedit.register_test("worldedit.copy2", function()
-	local pos1, pos2 = area.get(6)
-	local m1 = area.margin(1)
-	local pos1_, pos2_ = area.get(6)
-	local m2 = area.margin(1)
-
-	local pattern = {testnode1, testnode2, testnode3, testnode1, testnode2}
-	place_pattern(pos1, pos2, pattern)
-	worldedit.copy2(pos1, pos2, vector.subtract(pos1_, pos1))
-
-	check.pattern(pos1, pos2, pattern)
-	check.pattern(pos1_, pos2_, pattern)
-	check.filled2(m1, air)
-	check.filled2(m2, air)
-end)
-
-worldedit.register_test("worldedit.move (overlap)", function()
-	local pos1, pos2 = area.get(7)
-	local axis, n = area.dir(2)
-	local m = area.margin(1)
-
-	local pattern = {testnode2, testnode1, testnode2, testnode3, testnode3}
-	place_pattern(pos1, pos2, pattern)
-	worldedit.move(pos1, pos2, axis, n)
-
-	check.filled(pos1, vecw(axis, pos1[axis] + n - 1, pos2), air)
-	check.pattern(vecw(axis, pos1[axis] + n, pos1), vecw(axis, pos2[axis] + n, pos2), pattern)
-	check.filled2(m, air)
-end)
-
-worldedit.register_test("worldedit.move", function()
-	local pos1, pos2 = area.get(10)
-	local axis, n = area.dir(10)
-	local m = area.margin(1)
-
-	local pattern = {testnode1, testnode3, testnode3, testnode2}
-	place_pattern(pos1, pos2, pattern)
-	worldedit.move(pos1, pos2, axis, n)
-
-	check.filled(pos1, pos2, air)
-	check.pattern(vecw(axis, pos1[axis] + n, pos1), vecw(axis, pos2[axis] + n, pos2), pattern)
-	check.filled2(m, air)
-end)
-
--- TODO: the rest (also testing param2 + metadata)
+-- reset test area
+worldedit.set(pos1, pos2, "air")

@@ -62,7 +62,7 @@ worldedit.register_command("runscript", {
 		file:close()
 
 		local player = minetest.get_player_by_name(name)
-		local pos = player and vector.round(player:get_pos()) or vector.new(0,0,0)
+		local pos = player and vector.round(player:get_pos()) or vector.new(0, 0, 0)
 		local pos1 = worldedit.pos1[name] or pos
 		local pos2 = worldedit.pos2[name] or pos
 
@@ -83,7 +83,9 @@ worldedit.register_command("runscript", {
 			vector = vector,
 		}, {__index = _G})
 
-		setfenv(chunk, env)
+		if setfenv then
+			setfenv(chunk, env)
+		end
 
 		local ok, run_err = pcall(chunk)
 		if ok then
