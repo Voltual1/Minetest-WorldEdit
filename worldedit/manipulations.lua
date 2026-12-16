@@ -38,6 +38,31 @@ function worldedit.set(pos1, pos2, node_names)
 	return worldedit.volume(pos1, pos2)
 end
 
+--- Sets a region to a single node type with a specific param2 value.
+-- @param pos1
+-- @param pos2
+-- @param node_name
+-- @param param2
+-- @return The number of nodes set.
+function worldedit.set_with_param2(pos1, pos2, node_name, param2)
+	pos1, pos2 = worldedit.sort_pos(pos1, pos2)
+
+	local manip, area = mh.init(pos1, pos2)
+	local data = mh.get_empty_data(area)
+	local param2_data = manip:get_param2_data()
+
+	local node_id = minetest.get_content_id(node_name)
+	for i in area:iterp(pos1, pos2) do
+		data[i] = node_id
+		param2_data[i] = param2
+	end
+
+	manip:set_param2_data(param2_data)
+	mh.finish(manip, data)
+
+	return worldedit.volume(pos1, pos2)
+end
+
 --- Sets param2 of a region.
 -- @param pos1
 -- @param pos2
@@ -335,5 +360,70 @@ function worldedit.clear_objects(pos1, pos2)
 			end
 		end
 	end
+	return count
+end
+
+--- Girls' Last Tour ruin & erosion effect.
+-- Replaces clean concrete with cracked blocks, carves air gaps, and covers upward faces with snow.
+-- @param pos1
+-- @param pos2
+-- @param intensity 0.0 - 1.0
+-- @param with_snow boolean
+-- @return The number of modified nodes.
+function worldedit.ruin_area(pos1, pos2, intensity, with_snow)
+	pos1, pos2 = worldedit.sort_pos(pos1, pos2)
+	local manip, area = mh.init(pos1, pos2)
+	local data = manip:get_data()
+
+	local c_air = minetest.get_content_id("air")
+	local c_stone = minetest.get_content_id("mcl_core:stone")
+	local c_cobble = minetest.get_content_id("mcl_core:cobble")
+	local c_cracked = minetest.get_content_id("mcl_core:stonebrickcracked")
+	local c_deepslate_cracked = minetest.get_content_id("mcl_deepslate:deepslate_bricks_cracked")
+	local c_snow = minetest.get_content_id("mcl_core:snow")
+
+	local count = 0
+	local ystride = area.ystride
+	local zstride = area.zstride
+	local rand = math.random
+
+	intensity = intensity or 0.35
+
+	for z = pos1.z, pos2.z do
+	for y = pos1.y, pos2.y do
+	for x = pos1.x, pos2.x do
+		local vi = area:index(x, y, z)
+		local current_id = data[vi]
+
+		if current_id ~= c_air and current_id ~= c_snow then
+			local roll = rand()
+			if roll < (intensity * 0.4) then
+				-- 彻底破损坍塌成空气
+				data[vi] = c_air
+				count = count + 1
+			elseif roll < (intensity * 0.8) then
+				-- 破损裂化
+				if rand() < 0.5 then
+					data[vi] = c_cobble
+				else
+					data[vi] = (rand() < 0.5) and c_cracked or c_deepslate_cracked
+				end
+				count = count + 1
+			end
+
+			-- 检查上方覆雪逻辑
+			if with_snow and data[vi] ~= c_air and y < pos2.y then
+				local vi_above = vi + ystride
+				if data[vi_above] == c_air and rand() < 0.85 then
+					data[vi_above] = c_snow
+					count = count + 1
+				end
+			end
+		end
+	end
+	end
+	end
+
+	mh.finish(manip, data)
 	return count
 end

@@ -56,6 +56,34 @@ worldedit.register_command("set", {
 	end,
 })
 
+worldedit.register_command("set2", {
+	params = "<node> <param2>",
+	description = S("Set current region to <node> with specified param2 value"),
+	category = S("Node manipulation"),
+	privs = {worldedit=true},
+	require_pos = 2,
+	parse = function(param)
+		local nodename, p2 = param:match("^([^%s]+)%s+(%d+)$")
+		if not nodename or not p2 then
+			return false, S("Usage: //set2 <node> <param2>")
+		end
+		local node = worldedit.normalize_nodename(nodename)
+		if not node then
+			return false, S("invalid node name: @1", nodename)
+		end
+		local param2 = tonumber(p2)
+		if not param2 or param2 < 0 or param2 > 255 then
+			return false, S("param2 must be between 0 and 255")
+		end
+		return true, node, param2
+	end,
+	nodes_needed = check_region,
+	func = function(name, node, param2)
+		local count = worldedit.set_with_param2(worldedit.pos1[name], worldedit.pos2[name], node, param2)
+		return true, S("@1 nodes set with param2 @2", count, param2)
+	end,
+})
+
 worldedit.register_command("param2", {
 	params = "<param2>",
 	description = S("Set param2 of all nodes in the current WorldEdit region to <param2>"),
@@ -169,6 +197,25 @@ worldedit.register_command("fixlight", {
 	func = function(name)
 		local count = worldedit.fixlight(worldedit.pos1[name], worldedit.pos2[name])
 		return true, S("@1 nodes updated", count)
+	end,
+})
+
+worldedit.register_command("ruin", {
+	params = "[intensity: 0-1] [snow: true/false]",
+	description = S("Apply Girls' Last Tour ruin and erosion to the selected region"),
+	category = S("Node manipulation"),
+	privs = {worldedit=true},
+	require_pos = 2,
+	parse = function(param)
+		local intensity, snow = param:match("^([%d%.]+)%s*([%a]*)$")
+		intensity = tonumber(intensity) or 0.35
+		local with_snow = (snow == "true" or snow == "1" or snow == "yes" or snow == "")
+		return true, intensity, with_snow
+	end,
+	nodes_needed = check_region,
+	func = function(name, intensity, with_snow)
+		local count = worldedit.ruin_area(worldedit.pos1[name], worldedit.pos2[name], intensity, with_snow)
+		return true, S("@1 nodes altered by ruin erosion", count)
 	end,
 })
 
