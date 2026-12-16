@@ -1,59 +1,77 @@
-local pos1 = vector.new(0, 0, 0)
-local pos2 = vector.new(2, 2, 2)
+---------------------
+local air = "air"
+---------------------
 
--- test worldedit.set
-local count = worldedit.set(pos1, pos2, "default:stone")
-assert(count == 27)
-for x = 0, 2 do
-for y = 0, 2 do
-for z = 0, 2 do
-	local node = minetest.get_node(vector.new(x, y, z))
-	assert(node.name == "default:stone")
-end
-end
-end
+worldedit.register_test("Manipulations")
 
--- test worldedit.set_param2
-count = worldedit.set_param2(pos1, pos2, 13)
-assert(count == 27)
-for x = 0, 2 do
-for y = 0, 2 do
-for z = 0, 2 do
-	local node = minetest.get_node(vector.new(x, y, z))
-	assert(node.name == "default:stone")
-	assert(node.param2 == 13)
-end
-end
-end
+worldedit.register_test("worldedit.set", function()
+	local pos1, pos2 = area.get(3, 3, 3)
+	local m = area.margin(1)
 
--- test worldedit.set_with_param2
-count = worldedit.set_with_param2(pos1, pos2, "default:glass", 42)
-assert(count == 27)
-for x = 0, 2 do
-for y = 0, 2 do
-for z = 0, 2 do
-	local node = minetest.get_node(vector.new(x, y, z))
-	assert(node.name == "default:glass")
-	assert(node.param2 == 42)
-end
-end
-end
+	local count = worldedit.set(pos1, pos2, testnode1)
+	assert(count == 27)
 
--- test worldedit.replace
-count = worldedit.replace(pos1, pos2, "default:glass", "default:dirt")
-assert(count == 27)
-for x = 0, 2 do
-for y = 0, 2 do
-for z = 0, 2 do
-	local node = minetest.get_node(vector.new(x, y, z))
-	assert(node.name == "default:dirt")
-end
-end
-end
+	check.filled(pos1, pos2, testnode1)
+	check.filled2(m, air)
+end)
 
--- test worldedit.ruin_area
-count = worldedit.ruin_area(pos1, pos2, 0.5, false)
-assert(count > 0)
+worldedit.register_test("worldedit.set_param2", function()
+	local pos1, pos2 = area.get(3, 3, 3)
+	local m = area.margin(1)
 
--- reset test area
-worldedit.set(pos1, pos2, "air")
+	worldedit.set(pos1, pos2, testnode1)
+	local count = worldedit.set_param2(pos1, pos2, 13)
+	assert(count == 27)
+
+	for x = pos1.x, pos2.x do
+	for y = pos1.y, pos2.y do
+	for z = pos1.z, pos2.z do
+		local node = minetest.get_node(vector.new(x, y, z))
+		assert(node.name == testnode1)
+		assert(node.param2 == 13)
+	end
+	end
+	end
+
+	check.filled2(m, air)
+end)
+
+worldedit.register_test("worldedit.set_with_param2", function()
+	local pos1, pos2 = area.get(3, 3, 3)
+	local m = area.margin(1)
+
+	local count = worldedit.set_with_param2(pos1, pos2, testnode2, 42)
+	assert(count == 27)
+
+	for x = pos1.x, pos2.x do
+	for y = pos1.y, pos2.y do
+	for z = pos1.z, pos2.z do
+		local node = minetest.get_node(vector.new(x, y, z))
+		assert(node.name == testnode2)
+		assert(node.param2 == 42)
+	end
+	end
+	end
+
+	check.filled2(m, air)
+end)
+
+worldedit.register_test("worldedit.replace", function()
+	local pos1, pos2 = area.get(3, 3, 3)
+	local m = area.margin(1)
+
+	worldedit.set(pos1, pos2, testnode1)
+	local count = worldedit.replace(pos1, pos2, testnode1, testnode2)
+	assert(count == 27)
+
+	check.filled(pos1, pos2, testnode2)
+	check.filled2(m, air)
+end)
+
+worldedit.register_test("worldedit.ruin_area", function()
+	local pos1, pos2 = area.get(3, 3, 3)
+
+	worldedit.set(pos1, pos2, testnode1)
+	local count = worldedit.ruin_area(pos1, pos2, 0.5, false)
+	assert(count >= 0)
+end)

@@ -376,15 +376,13 @@ function worldedit.ruin_area(pos1, pos2, intensity, with_snow)
 	local data = manip:get_data()
 
 	local c_air = minetest.get_content_id("air")
-	local c_stone = minetest.get_content_id("mcl_core:stone")
-	local c_cobble = minetest.get_content_id("mcl_core:cobble")
+	local c_cobble = minetest.get_content_id(minetest.registered_aliases["mapgen_cobble"] or "mcl_core:cobble")
 	local c_cracked = minetest.get_content_id("mcl_core:stonebrickcracked")
 	local c_deepslate_cracked = minetest.get_content_id("mcl_deepslate:deepslate_bricks_cracked")
-	local c_snow = minetest.get_content_id("mcl_core:snow")
+	local c_snow = minetest.get_content_id(minetest.registered_aliases["mapgen_snow"] or "mcl_core:snow")
 
 	local count = 0
 	local ystride = area.ystride
-	local zstride = area.zstride
 	local rand = math.random
 
 	intensity = intensity or 0.35
