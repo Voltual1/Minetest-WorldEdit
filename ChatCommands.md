@@ -4,28 +4,29 @@ For more information, see the [README](README.md).
 
 Many commands also have shorter names that can be typed faster. For example, if we wanted to use `//move ? 5`, we could instead type `//m ? 5`. All shortened names are listed below:
 
-| Short Name | Original Name      |
-|:-----------|:-------------------|
-| `//i`      | `//inspect`        |
-| `//rst`    | `//reset`          |
-| `//mk`     | `//mark`           |
-| `//umk`    | `//unmark`         |
-| `//1`      | `//pos1`           |
-| `//2`      | `//pos2`           |
-| `//fp`     | `//fixedpos`       |
-| `//v`      | `//volume`         |
-| `//s`      | `//set`            |
-| `//r`      | `//replace`        |
-| `//ri`     | `//replaceinverse` |
-| `//hcube`  | `//hollowcube`     |
-| `//hspr`   | `//hollowsphere`   |
-| `//spr`    | `//sphere`         |
-| `//hdo`    | `//hollowdome`     |
-| `//do`     | `//dome`           |
-| `//hcyl`   | `//hollowcylinder` |
-| `//cyl`    | `//cylinder`       |
-| `//hpyr`   | `//hollowpyramid`  |
-| `//pyr`    | `//pyramid`        |
+ Short Name | Original Name      |
+:-----------|:-------------------|
+ `//i`      | `//inspect`        |
+ `//rst`    | `//reset`          |
+ `//mk`     | `//mark`           |
+ `//umk`    | `//unmark`         |
+ `//1`      | `//pos1`           |
+ `//2`      | `//pos2`           |
+ `//fp`     | `//fixedpos`       |
+ `//v`      | `//volume`         |
+ `//s`      | `//set`            |
+ `//s2`     | `//set2`           |
+ `//r`      | `//replace`        |
+ `//ri`     | `//replaceinverse` |
+ `//hcube`  | `//hollowcube`     |
+ `//hspr`   | `//hollowsphere`   |
+ `//spr`    | `//sphere`         |
+ `//hdo`    | `//hollowdome`     |
+ `//do`     | `//dome`           |
+ `//hcyl`   | `//hollowcylinder` |
+ `//cyl`    | `//cylinder`       |
+ `//hpyr`   | `//hollowpyramid`  |
+ `//pyr`    | `//pyramid`        |
 
 ### `//about`
 
@@ -127,6 +128,15 @@ Set the current WorldEdit region to `<node>`.
     //set cactus
     //set Blue Lightstone
     //set dirt with grass
+
+### `//set2 <node> <param2>`
+
+Set the current WorldEdit region to `<node>` with a specific `<param2>` value (0-255).
+This is useful for placing directional nodes such as stairs, slabs, horizontal logs, chains, and wall-mounted items.
+
+    //set2 mcl_stairs:stair_stone 0
+    //set2 mcl_lanterns:chain 4
+    //set2 default:ladder 2
 
 ### `//param2 <param2>`
 
@@ -353,6 +363,16 @@ Fixes the lighting in the current WorldEdit region.
 
     //fixlight
 
+### `//ruin [intensity] [snow]`
+
+Applies Girls' Last Tour ruin erosion effect over the current WorldEdit region.
+Randomly collapses nodes into air, erodes solid nodes into cracked/cobblestone variants, and optionally covers exposed top surfaces with snow.
+`[intensity]` ranges from 0.0 to 1.0 (defaults to 0.35). `[snow]` is a boolean (`true`/`false`, defaults to `true`).
+
+    //ruin
+    //ruin 0.5
+    //ruin 0.2 false
+
 ### `//drain`
 
 Removes any fluid node within the current WorldEdit region.
@@ -424,6 +444,14 @@ Executes `<code>` as a Lua chunk in the global namespace with the variables `nam
     //lua worldedit.pos1[name] = vector.new(0, 0, 0)
     //lua worldedit.rotate(worldedit.pos1["jones"], worldedit.pos2["jones"], "y", 90)
     //lua player:set_pos(worldedit.pos2[name])
+
+### `//runscript <filename>`
+
+Executes a standalone Lua script file located at `(world folder)/scripts/<filename>.lua`.
+The script runs with full access to `player`, `name`, `pos`, `pos1`, `pos2`, `origin` (= `pos1`), `worldedit`, `minetest`, and `vector`.
+
+    //runscript megastructure
+    //runscript glt_apartments.lua
 
 ### `//luatransform <code>`
 
@@ -508,6 +536,7 @@ Note that this functionality requires the `worldedit_brush` mod enabled.
 
 		//brush cube 8 8 8 Cobblestone
 		//brush spr 12 glass
+		//brush cubeapply 7 ruin 0.4 true
 		//brush none
 
 ### `//cubeapply <size>/(<sizex> <sizey> <sizez>) <command> [parameters]`
@@ -521,3 +550,4 @@ This is mostly useful for brushes since it allows commands such as `//replace` t
 		//brush cubeapply 15 drain
 		//brush cubeapply 12 3 12 drain
 		//brush cubeapply 1 deleteblocks
+		//brush cubeapply 9 ruin 0.45 true

@@ -28,7 +28,13 @@ If `node_name` is a list of nodes, each set node is randomly picked from it.
 
 Returns the number of nodes set.
 
-### `count = worldedit.set_param2(pos1, pos2, param2)`
+### count = worldedit.set_with_param2(pos1, pos2, node_name, param2)
+
+Sets a region defined by positions `pos1` and `pos2` to `node_name` while directly writing the `param2` value (integer between 0 and 255) to every node in the region.
+
+Returns the number of nodes set.
+
+### count = worldedit.set_param2(pos1, pos2, param2)
 
 Sets the param2 values of all nodes in a region defined by positions `pos1` and `pos2` to `param2`.
 
@@ -119,6 +125,15 @@ Returns the number of nodes updated.
 Clears all objects in a region defined by the positions `pos1` and `pos2`.
 
 Returns the number of objects cleared.
+
+### count = worldedit.ruin_area(pos1, pos2, intensity, with_snow)
+
+Applies procedural ruin and weathering effect over the region defined by `pos1` and `pos2`.
+Replaces solid structure nodes with broken/cracked variants or air, and optionally covers upward surfaces with snow.
+`intensity` is a float between 0.0 and 1.0 (defaults to 0.35).
+`with_snow` is a boolean determining whether snow is deposited on exposed tops.
+
+Returns the number of nodes altered.
 
 Primitives
 ----------
